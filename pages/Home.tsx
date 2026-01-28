@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Lock, FileCheck, EyeOff, ArrowRight } from 'lucide-react';
+import { Lock, FileCheck, EyeOff, ArrowRight, Construction } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 
 const mockPrivacyData = [
@@ -14,9 +14,9 @@ export const Home: React.FC = () => {
     <div className="space-y-12 px-4">
       {/* Hero Section */}
       <div className="text-center py-16 space-y-6">
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-medium">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          Aleo Testnet Compatible
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-medium">
+          <Construction className="w-3 h-3" />
+          <span>Wave 1: Prototype & Design Phase</span>
         </div>
         <h1 className="text-4xl md:text-6xl font-extrabold text-white tracking-tight">
           Verify Talent. <br />
@@ -26,7 +26,7 @@ export const Home: React.FC = () => {
         </h1>
         <p className="text-lg text-slate-400 max-w-2xl mx-auto">
           Prove your eligibility for jobs without revealing your birthdate, full transcripts, or personal identity. 
-          Powered by Zero-Knowledge cryptography.
+          Powered by Aleo Zero-Knowledge cryptography.
         </p>
         
         <div className="flex flex-col sm:flex-row justify-center gap-4 pt-8">
@@ -38,6 +38,10 @@ export const Home: React.FC = () => {
             Verify Applicant
           </Link>
         </div>
+        
+        <p className="text-xs text-slate-600 uppercase tracking-widest pt-4">
+          Built for the Aleo Privacy-Focused Application Event
+        </p>
       </div>
 
       {/* Stats/Visualization Section */}

@@ -3,7 +3,7 @@ import { extractDataFromResume } from '../services/geminiService';
 import { generateProof } from '../services/mockLeoService';
 import { ZKProof } from '../types';
 import { StepCard } from '../components/StepCard';
-import { FileText, Cpu, CheckCircle, Copy, Loader2, Sparkles } from 'lucide-react';
+import { FileText, Cpu, CheckCircle, Copy, Loader2, Sparkles, AlertCircle } from 'lucide-react';
 
 export const Applicant: React.FC = () => {
   const [step, setStep] = useState(1);
@@ -31,12 +31,31 @@ export const Applicant: React.FC = () => {
         hasCertification: data.hasCertification || false,
         hasSkill: data.hasSkill || false
       });
-      setStep(2);
+      
+      // If parsed age is invalid, stay on step 1 and warn
+      if (!data.age || data.age < 18) {
+         setError("Auto-fill completed but age is invalid or missing. Please verify your details manually.");
+      } else {
+         setStep(2);
+      }
     } catch (err) {
       setError("Failed to parse resume. Please enter data manually.");
     } finally {
       setIsParsing(false);
     }
+  };
+
+  const validateAndProceed = () => {
+    setError(null);
+    if (!formData.age || formData.age === 0) {
+      setError("Age is required. Please enter your age manually.");
+      return;
+    }
+    if (formData.age < 18) {
+      setError("Eligibility Error: You must be at least 18 years old to verify your application.");
+      return;
+    }
+    setStep(2);
   };
 
   const handleGenerateProof = async () => {
@@ -93,6 +112,16 @@ export const Applicant: React.FC = () => {
         {/* Step 1: Input */}
         {step === 1 && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {error && (
+              <div className="p-4 bg-red-500/10 border border-red-500/50 rounded-lg flex items-start gap-3 animate-in slide-in-from-top-2">
+                <AlertCircle className="w-5 h-5 text-red-400 mt-0.5 flex-shrink-0" />
+                <div className="space-y-1">
+                  <h4 className="text-sm font-semibold text-red-400">Input Validation Error</h4>
+                  <p className="text-sm text-red-300/80">{error}</p>
+                </div>
+              </div>
+            )}
+
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
                 Paste Resume Text (Optional AI Auto-fill)
@@ -174,7 +203,7 @@ export const Applicant: React.FC = () => {
 
             <div className="flex justify-end pt-4">
               <button
-                onClick={() => setStep(2)}
+                onClick={validateAndProceed}
                 className="px-6 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-medium transition-colors"
               >
                 Next: Review
@@ -221,7 +250,8 @@ export const Applicant: React.FC = () => {
                </div>
 
                {error && (
-                 <div className="p-3 bg-red-900/20 border border-red-800 text-red-300 rounded text-sm">
+                 <div className="p-3 bg-red-900/20 border border-red-800 text-red-300 rounded text-sm flex items-center gap-2">
+                   <AlertCircle className="w-4 h-4 text-red-400" />
                    {error}
                  </div>
                )}

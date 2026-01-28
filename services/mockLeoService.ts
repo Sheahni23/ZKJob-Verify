@@ -22,10 +22,12 @@ export const generateProof = async (data: ProofRequest): Promise<ZKProof> => {
 
   // Construct the public criteria (public inputs) that this proof verifies.
   // We use a structured "Label: Value" format for easier UI parsing on the Employer side.
+  // These represent the public outputs of the ZK circuit.
   const criteria = ["Age: Verified (>18)"];
   
-  // In a real Leo contract, these would be boolean inputs to the circuit.
-  // If true, the output proof attests to their validity.
+  // In a real Leo contract, these inputs (hasDegree, etc.) would be private inputs.
+  // The circuit would evaluate them and output public signals confirming they met the criteria.
+  
   if (data.hasDegree) {
     criteria.push("Degree: Verified");
   }
@@ -40,7 +42,8 @@ export const generateProof = async (data: ProofRequest): Promise<ZKProof> => {
 
   // Create a mock proof string (Base64)
   // We include the criteria in the mock payload so the Employer UI can decode and display it.
-  // In a real ZK app, these would be the 'public inputs' associated with the proof.
+  // In a real ZK app, the verifier would take the proof and the public inputs (criteria) 
+  // and return true/false.
   const mockPayload = JSON.stringify({
     v: "aleo-testnet-simulation",
     t: data.timestamp,

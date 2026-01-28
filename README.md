@@ -1,20 +1,61 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# ZK Job Verify - Wave 1 MVP
 
-# Run and deploy your AI Studio app
+## 🌊 Overview
+**ZK Job Verify** is a privacy-preserving job application verification DApp designed for the **Aleo** ecosystem. It allows applicants to prove their eligibility (Age, Degree, Certifications, Skills) to employers using Zero-Knowledge Proofs (ZKP), ensuring their raw personal data (like birthdates or full transcripts) never leaves their device.
 
-This contains everything you need to run your app locally.
+This project is part of the **"Build a Privacy-focused Application on Aleo"** event.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1BPrn5aStj52n38dKcnmBB82Wui3JcpLT
+---
 
-## Run Locally
+## 🚩 Project Status: Wave 1 (Foundation & Design)
 
-**Prerequisites:**  Node.js
+This repository represents **Wave 1** of the development roadmap. The primary focus of this phase is:
+1.  **Frontend Architecture:** Establishing the React + TypeScript + Tailwind codebase.
+2.  **UI/UX Design:** Creating a seamless, intuitive flow for Applicants and Employers.
+3.  **Logic Simulation:** Mocking the Leo Smart Contract interactions (`mockLeoService.ts`) to demonstrate the intended ZK workflow.
+4.  **AI Integration:** Using Google Gemini to parse raw resume text into structured claims locally.
 
+> **Note:** Actual `.leo` smart contracts and Aleo Wallet connection will be implemented in subsequent waves. Currently, cryptographic operations are simulated to validate the user journey.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+---
+
+## 🏗 Architecture
+
+### 1. Applicant Flow (The Prover)
+*   **Input:** User pastes resume text or manually enters data.
+*   **Processing:** Google Gemini extracts claims (Age, Degree, etc.).
+*   **Privacy:** Raw data stays on the client.
+*   **Proof Generation (Mock):** The app simulates a Leo circuit execution, generating a "Proof String" and public inputs (e.g., "Age > 18: Verified").
+
+### 2. Employer Flow (The Verifier)
+*   **Input:** Employer receives the "Proof String".
+*   **Verification:** The app simulates checking the proof against the Aleo ledger.
+*   **Result:** A boolean (Valid/Invalid) and the verified public criteria are displayed without revealing the underlying private inputs.
+
+---
+
+## 🗺 Roadmap
+
+| Phase | Description | Status |
+| :--- | :--- | :--- |
+| **Wave 1** | **Frontend, Design, Mock Logic, Documentation** | ✅ **Completed** |
+| **Wave 2** | Develop `verify_jobs.leo` Smart Contracts | ⏳ Pending |
+| **Wave 3** | Integrate Aleo Wallet Adapter & Testnet Deployment | ⏳ Pending |
+| **Wave 4** | Mainnet Launch & Verifiable Credentials Standard | ⏳ Pending |
+
+---
+
+## 🛠 Tech Stack
+*   **Frontend:** React, TypeScript, Vite
+*   **Styling:** Tailwind CSS, Lucide Icons
+*   **AI:** Google Gemini API (Resume Parsing)
+*   **Blockchain (Simulation):** Mock Leo Service (to be replaced by Aleo SDK)
+
+---
+
+## 🚀 Getting Started
+
+1.  **Clone the repo**
+2.  **Install dependencies:** `npm install`
+3.  **Set API Key:** Export your `API_KEY` for Google Gemini.
+4.  **Run Dev Server:** `npm start`
