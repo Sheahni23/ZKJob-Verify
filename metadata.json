@@ -1,0 +1,5 @@
+{
+  "name": "ZK Job Verify",
+  "description": "A privacy-preserving job application verification DApp using Zero-Knowledge proof concepts. Applicants prove eligibility without revealing sensitive data.",
+  "requestFramePermissions": []
+}
