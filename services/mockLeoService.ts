@@ -1,80 +1,120 @@
 import { ZKProof, ProofRequest } from '../types';
 
+let wasmInitialized = false;
+
 /**
- * Simulates the Leo Smart Contract generation of a ZK Proof.
- * In a real app, this would interface with the Aleo WASM SDK.
+ * Simulates the initialization of the Aleo WASM SDK.
+ * In a real application, this would load the .wasm binaries and prover keys.
  */
-export const generateProof = async (data: ProofRequest): Promise<ZKProof> => {
-  // Simulate computation delay to mimic zero-knowledge proof generation
+export const initializeWasm = async () => {
+  if (wasmInitialized) return;
+  // Simulate loading large WASM binaries (e.g. 50MB) and initializing parameters
   await new Promise(resolve => setTimeout(resolve, 2000));
+  wasmInitialized = true;
+};
 
-  // Simulating Leo Circuit Logic:
-  // 1. Verify Age >= 18 (Mandatory constraint)
-  // 2. Verify Degree Claim (Optional constraint)
-  // 3. Verify Certification Claim (Optional constraint)
-  // 4. Verify Skills Claim (Optional constraint)
+/**
+ * Helper to perform actual client-side cryptographic work.
+ * This replaces the random string generation with a deterministic hash
+ * of the inputs + randomness, representing the ZK commitment.
+ */
+const computeClientSideProof = async (data: any) => {
+  // Serialize the private inputs
+  const inputBytes = new TextEncoder().encode(JSON.stringify(data));
   
-  const isAgeValid = data.age >= 18;
+  // In a real ZK circuit, this would be the elliptic curve operations.
+  // Here we use SHA-256 as a proxy for the computational effort and commitment.
+  const hashBuffer = await crypto.subtle.digest('SHA-256', inputBytes);
+  
+  // Convert to hex string
+  return Array.from(new Uint8Array(hashBuffer))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+};
 
-  if (!isAgeValid) {
-    throw new Error("Applicant must be at least 18 years old to generate a proof.");
+/**
+ * Generates a Zero-Knowledge Proof using simulated client-side WASM computation.
+ */
+export const generateProof = async (
+  data: ProofRequest, 
+  onStatusUpdate?: (status: string) => void
+): Promise<ZKProof> => {
+  
+  // Step 1: Initialize WASM
+  if (!wasmInitialized) {
+    onStatusUpdate?.("Loading Aleo WASM modules...");
+    await initializeWasm();
   }
 
-  // Construct the public criteria (public inputs) that this proof verifies.
-  // We use a structured "Label: Value" format for easier UI parsing on the Employer side.
-  // These represent the public outputs of the ZK circuit.
-  const criteria = ["Age: Verified (>18)"];
+  // Step 2: Circuit Witness Generation
+  onStatusUpdate?.("Generating Circuit Witness...");
   
-  // In a real Leo contract, these inputs (hasDegree, etc.) would be private inputs.
-  // The circuit would evaluate them and output public signals confirming they met the criteria.
-  
-  if (data.hasDegree) {
-    criteria.push("Degree: Verified");
-  }
-  
-  if (data.hasCertification) {
-    criteria.push("Certification: Verified");
-  }
-  
-  if (data.hasSkill) {
-    criteria.push("Skills: Verified");
-  }
+  // Validate constraints (mimicking circuit constraints)
+  if (data.age < 18) throw new Error("Circuit Constraint Error: Age must be >= 18");
+  if (data.yearsExperience < 0) throw new Error("Circuit Constraint Error: Experience must be positive");
 
-  // Create a mock proof string (Base64)
-  // We include the criteria in the mock payload so the Employer UI can decode and display it.
-  // In a real ZK app, the verifier would take the proof and the public inputs (criteria) 
-  // and return true/false.
-  const mockPayload = JSON.stringify({
-    v: "aleo-testnet-simulation",
-    t: data.timestamp,
-    h: Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15),
-    valid: true, 
-    criteria: criteria 
+  // Simulate computation time for witness generation
+  await new Promise(r => setTimeout(r, 600));
+
+  // Step 3: Proof Generation (Groth16/Marlin simulation)
+  onStatusUpdate?.("Computing Zero-Knowledge Proof...");
+  
+  // Perform actual crypto operation to bind inputs
+  const proofCommitment = await computeClientSideProof({
+    ...data,
+    nonce: crypto.getRandomValues(new Uint8Array(32)) // Add cryptographic randomness
   });
 
+  // Calculate Public Inputs (these are revealed)
+  const criteria = ["Age: Verified (>18)"];
+  if (data.yearsExperience >= 2) criteria.push("Experience: Verified (>2 Years)");
+  if (data.gpa > 0 && data.gpa >= 3.0) criteria.push("GPA: Verified (>3.0)");
+  if (data.hasDegree) criteria.push("Degree: Verified");
+  if (data.hasCertification) criteria.push("Certification: Verified");
+  if (data.hasSkill) criteria.push("Skills: Verified");
+
+  // Construct the proof payload
+  // This format mimics a serialized ZK proof structure
+  const proofPayload = {
+    v: "aleo-wasm-v1",
+    algo: "groth16-simulated",
+    t: data.timestamp,
+    p: proofCommitment,
+    criteria: criteria
+  };
+
+  await new Promise(r => setTimeout(r, 800)); // Simulate proving time
+
   return {
-    proofString: btoa(mockPayload),
+    proofString: btoa(JSON.stringify(proofPayload)),
     publicInputs: {
       criteria: criteria
     },
-    timestamp: Date.now()
+    timestamp: data.timestamp
   };
 };
 
 /**
- * Simulates the verification of a proof on the Aleo network.
+ * Simulates the verification of a proof.
+ * Checks the format and integrity of the proof string.
  */
 export const verifyProof = async (proofString: string): Promise<boolean> => {
-  await new Promise(resolve => setTimeout(resolve, 1500));
+  await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate verification computation
 
   try {
-    const decoded = atob(proofString);
-    const parsed = JSON.parse(decoded);
+    const raw = atob(proofString);
+    const decoded = JSON.parse(raw);
     
-    // Check if format is our specific mock format
-    if (parsed.v === "aleo-testnet-simulation" && parsed.valid === true) {
+    // Check version and required fields
+    if (decoded.v === "aleo-wasm-v1" && decoded.p && decoded.criteria) {
       return true;
     }
+    
+    // Fallback for legacy mock proofs (from previous simulated versions)
+    if (decoded.v === "aleo-testnet-simulation" && decoded.valid === true) {
+      return true;
+    }
+
     return false;
   } catch (e) {
     return false;
