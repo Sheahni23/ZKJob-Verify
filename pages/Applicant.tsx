@@ -3,7 +3,7 @@ import { extractDataFromResume } from '../services/geminiService';
 import { generateProof } from '../services/mockLeoService';
 import { ZKProof } from '../types';
 import { StepCard } from '../components/StepCard';
-import { FileText, Cpu, CheckCircle, Copy, Loader2, Sparkles, AlertCircle, ArrowRight, User, GraduationCap, Briefcase, UploadCloud, File, Shield, Lock } from 'lucide-react';
+import { FileText, Cpu, CheckCircle, Copy, Loader2, Sparkles, AlertCircle, ArrowRight, User, GraduationCap, Briefcase, UploadCloud, File, Shield, Lock, Mail, Share2 } from 'lucide-react';
 
 export const Applicant: React.FC = () => {
   const [step, setStep] = useState(1);
@@ -186,6 +186,19 @@ export const Applicant: React.FC = () => {
       navigator.clipboard.writeText(proof.proofString);
       alert("Proof string copied to clipboard!");
     }
+  };
+
+  const handleShareEmail = () => {
+    if (!proof) return;
+    const subject = encodeURIComponent("Job Application: Verified ZK Proof");
+    
+    // Construct the verification URL based on the current location
+    const appUrl = `${window.location.protocol}//${window.location.host}/#/employer`;
+    
+    const body = encodeURIComponent(
+      `Hello,\n\nI have generated a Zero-Knowledge Proof to verify my job eligibility without revealing my sensitive personal data (such as my exact age or birthdate).\n\nPlease verify my proof using the link below:\n\nVerifier Portal: ${appUrl}\n\n--- PASTE THIS PROOF STRING ---\n${proof.proofString}\n-------------------------------\n\nBest regards,`
+    );
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -476,8 +489,29 @@ export const Applicant: React.FC = () => {
               </div>
             </div>
 
+            {/* Share Proof Section */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <button 
+                onClick={copyProof}
+                className="flex items-center justify-center gap-2 py-3 px-4 bg-slate-700 hover:bg-slate-600 border border-slate-600 text-white rounded-lg transition-all"
+              >
+                <Copy className="w-4 h-4" /> Copy to Clipboard
+              </button>
+              <button 
+                onClick={handleShareEmail}
+                className="flex items-center justify-center gap-2 py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg shadow-lg shadow-emerald-900/20 transition-all"
+              >
+                <Mail className="w-4 h-4" /> Share via Email
+              </button>
+            </div>
+
             <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
-              <h3 className="text-sm font-semibold text-white mb-3">Verified Public Inputs</h3>
+              <div className="flex justify-between items-center mb-3">
+                 <h3 className="text-sm font-semibold text-white">Verified Public Inputs</h3>
+                 <span className="flex items-center gap-1 text-[10px] text-slate-500 uppercase tracking-wider">
+                   <Share2 className="w-3 h-3" /> Shared with proof
+                 </span>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {proof.publicInputs.criteria.map((c, i) => (
                   <span key={i} className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">

@@ -81,7 +81,7 @@ This project is part of the **"Build a Privacy-focused Application on Aleo"** ev
 
 1.  **Clone the repo:**
     ```bash
-    git clone https://github.com/Sheahni23/ZK-Job-Verify.git
+    git clone https://github.com/your-username/zk-job-verify.git
     cd zk-job-verify
     ```
 
